@@ -14,6 +14,21 @@
 //     next +80 bps level (+80, then +160 would be the full exit, so in practice
 //     one rung fires at +80 unless the full-exit rule takes the rest first).
 //   - Deterministic: no clock, no environment, no randomness. Max slippage 300 bps.
+//
+// How one episode plays out, in plain words:
+//   1. Wait flat. The bot only acts on a pullback: the latest close has fallen
+//      at least 25 bps versus the close 3 bars before it. That is the dip entry.
+//   2. Trend brake: even on a dip, stay out if the last 120 bars are down more
+//      than 100 bps overall — a falling market's dips are knives, not bargains.
+//      When both checks pass, commit 90% of the cash in one buy.
+//   3. While holding, gains and losses are measured from the entry fill price.
+//      Three exits can close the whole position: a -100 bps stop (the dip kept
+//      falling — cut it), a 600-bar time stop (the bounce never came — move
+//      on), and a +160 bps take-profit (the bounce is complete — bank it).
+//   4. Before the take-profit, one partial exit trims risk: at +80 bps the bot
+//      sells one third of the position (the rung), so a winner that later
+//      fades still leaves profit behind. The remaining two thirds ride on to
+//      whichever exit fires first.
 
 import { runBars, type Batch, type BarsState, type OrderInput } from './vendor/makefun-bars.ts';
 
